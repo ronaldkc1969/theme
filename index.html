@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>福祉卒論テーマ探索ナビ</title>
+<style>
+  :root {
+    --primary: #2c6e49;
+    --primary-light: #4c956c;
+    --accent: #ffc9b9;
+    --bg: #f8f9f4;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: #e2e8d9;
+    --tag-bg: #e8f5e9;
+    --tag-text: #2c6e49;
+    --hover: #d4edda;
+    --shadow: 0 2px 12px rgba(44,110,73,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 20px 24px 16px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.03em; }
+  header p { font-size: 0.78rem; opacity: 0.82; margin-top: 2px; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  .progress-bar-wrap {
+    background: var(--border); border-radius: 8px; height: 6px;
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .progress-bar {
+    background: var(--primary-light); height: 100%; border-radius: 8px;
+    transition: width 0.5s ease;
+  }
+
+  .trail { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; min-height: 28px; }
+  .trail-item {
+    background: var(--tag-bg); color: var(--tag-text); font-size: 0.72rem;
+    padding: 3px 10px; border-radius: 12px; border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .trail-item .arrow { color: var(--muted); }
+
+  .card {
+    background: var(--card-bg); border-radius: 16px; padding: 24px 20px 20px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    margin-bottom: 16px; animation: fadeSlide 0.35s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .step-label {
+    font-size: 0.7rem; color: var(--primary-light); font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .question-text { font-size: 1.08rem; font-weight: 700; line-height: 1.6; margin-bottom: 18px; }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; text-align: left; cursor: pointer; font-size: 0.9rem;
+    line-height: 1.5; transition: all 0.18s; color: var(--text);
+  }
+  .option-btn:hover, .option-btn:focus {
+    background: var(--hover); border-color: var(--primary-light);
+    outline: none; transform: translateX(3px);
+  }
+  .option-btn .opt-title { font-weight: 700; font-size: 0.92rem; }
+  .option-btn .opt-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .free-input-wrap { margin-top: 14px; }
+  .free-input-wrap label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 5px; }
+  .free-input {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 0.9rem; font-family: inherit;
+    resize: vertical; min-height: 60px; background: #fff; color: var(--text);
+    transition: border 0.18s;
+  }
+  .free-input:focus { outline: none; border-color: var(--primary-light); }
+  .free-submit {
+    margin-top: 8px; background: var(--primary); color: #fff; border: none;
+    border-radius: 8px; padding: 9px 20px; font-size: 0.88rem;
+    cursor: pointer; font-family: inherit; transition: background 0.18s;
+  }
+  .free-submit:hover { background: var(--primary-light); }
+
+  .result-card {
+    background: var(--card-bg); border-radius: 16px; padding: 24px 20px;
+    box-shadow: var(--shadow); border: 2px solid var(--primary-light);
+    animation: fadeSlide 0.35s ease;
+  }
+  .result-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+  .result-theme {
+    font-size: 1.18rem; font-weight: 700; line-height: 1.6;
+    background: var(--tag-bg); border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 14px; border-left: 4px solid var(--primary);
+  }
+  .result-sections { display: flex; flex-direction: column; gap: 12px; }
+  .result-section h3 { font-size: 0.82rem; color: var(--primary-light); font-weight: 700; margin-bottom: 4px; }
+  .result-section p, .result-section ul { font-size: 0.85rem; line-height: 1.65; }
+  .result-section ul { padding-left: 16px; }
+  .result-section li { margin-bottom: 3px; }
+
+  .alt-themes { margin-top: 12px; }
+  .alt-theme-btn {
+    display: block; width: 100%; text-align: left; background: var(--bg);
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 13px;
+    font-size: 0.83rem; cursor: pointer; margin-bottom: 7px; color: var(--text);
+    transition: all 0.18s; font-family: inherit;
+  }
+  .alt-theme-btn:hover { background: var(--hover); border-color: var(--primary-light); }
+  .alt-theme-btn strong { color: var(--primary); display: block; font-size: 0.85rem; }
+  .alt-theme-btn span { color: var(--muted); font-size: 0.78rem; }
+
+  .action-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .btn-restart {
+    background: #fff; border: 1.5px solid var(--primary); color: var(--primary);
+    border-radius: 8px; padding: 9px 18px; font-size: 0.85rem;
+    cursor: pointer; font-family: inherit; transition: all 0.18s;
+  }
+  .btn-restart:hover { background: var(--tag-bg); }
+  .btn-back {
+    background: #fff; border: 1.5px solid var(--border); color: var(--muted);
+    border-radius: 8px; padding: 9px 18px; font-size: 0.85rem;
+    cursor: pointer; font-family: inherit; transition: all 0.18s;
+  }
+  .btn-back:hover { border-color: var(--primary-light); color: var(--text); }
+  .btn-copy {
+    background: var(--primary); color: #fff; border: none;
+    border-radius: 8px; padding: 9px 18px; font-size: 0.85rem;
+    cursor: pointer; font-family: inherit; transition: background 0.18s;
+  }
+  .btn-copy:hover { background: var(--primary-light); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: #fff; padding: 9px 20px;
+    border-radius: 20px; font-size: 0.82rem; opacity: 0;
+    transition: opacity 0.3s; pointer-events: none; z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 480px) {
+    .question-text { font-size: 0.98rem; }
+    .option-btn { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 福祉卒論テーマ探索ナビ</h1>
+  <p>あなたの興味から、卒論テーマを一緒に見つけましょう</p>
+</header>
+
+<div class="container">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+  <div class="trail" id="trail"></div>
+  <div id="mainContent"></div>
+</div>
+
+<div class="toast" id="toast">📋 クリップボードにコピーしました</div>
+
+<script>
+// ===== データ定義（質問ツリー） =====
+const TREE = {
+  id: "root",
+  question: "福祉のどの分野に興味がありますか？",
+  hint: "卒論で深めたいテーマに近いものを選んでください。複数気になる場合は、最も強く興味を感じるものを選びましょう。",
+  options: [
+    {
+      label: "高齢者福祉・介護",
+      desc: "高齢化社会、認知症、介護保険、地域包括ケアなど",
+      value: "elderly",
+      next: {
+        question: "高齢者福祉の中で特に気になるテーマはどれですか？",
+        hint: "問題意識があるものを選ぶと、研究の動機が明確になります。",
+        options: [
+          { label: "認知症と地域支援", desc: "本人・家族支援、認知症カフェ、共生社会など", value: "dementia",
+            next: {
+              question: "認知症支援で特に掘り下げたい視点は？",
+              hint: "アプローチを絞ることで研究の独自性が生まれます。",
+              options: [
+                { label: "本人の意思決定支援（ACP）", desc: "アドバンス・ケア・プランニング、インフォームドコンセント", value: "acp" },
+                { label: "家族介護者のバーンアウト予防", desc: "レスパイトケア、介護離職、サポートグループ", value: "caregiver_burnout" },
+                { label: "認知症カフェの効果と課題", desc: "居場所づくり、ピアサポート、地域連携", value: "dementia_cafe" },
+                { label: "早期発見・予防のための地域活動", desc: "認知症サポーター、通いの場、フレイル予防との連携", value: "early_prevention" },
+              ]
+            }
+          },
+          { label: "介護人材・労働問題", desc: "人手不足、処遇改善、外国人介護士、ICT活用など", value: "care_labor",
+            next: {
+              question: "介護労働のどの側面に注目しますか？",
+              hint: "政策課題と現場実態の両面から考えられるテーマです。",
+              options: [
+                { label: "介護職のバーンアウトと離職防止策", desc: "職場環境、感情労働、メンタルヘルス支援", value: "burnout_prevention" },
+                { label: "外国人介護士の受け入れと課題", desc: "EPA、在留資格、文化的摩擦、定着支援", value: "foreign_workers" },
+                { label: "ICT・ロボット導入による業務改善", desc: "見守りセンサー、移乗支援ロボット、介護記録のデジタル化", value: "ict_care" },
+                { label: "処遇改善加算の効果と政策評価", desc: "賃金格差、財源問題、介護保険制度改革", value: "wage_reform" },
+              ]
+            }
+          },
+          { label: "地域包括ケアシステム", desc: "多職種連携、在宅医療、地域ケア会議など", value: "community_care",
+            next: {
+              question: "地域包括ケアのどの仕組みに焦点を当てますか？",
+              hint: "地域差・格差の視点を入れると独自性が出ます。",
+              options: [
+                { label: "多職種連携における情報共有の課題", desc: "ケアマネジャー、医療・介護連携、ICT活用", value: "multidisciplinary" },
+                { label: "農村部・過疎地域での包括ケアの実態", desc: "地理的障壁、移動困難、サービス過疎", value: "rural_care" },
+                { label: "地域ケア会議の機能と限界", desc: "個別課題から地域課題へ、政策反映のプロセス", value: "care_conference" },
+                { label: "住民主体の支え合い活動（互助）", desc: "生活支援コーディネーター、助け合い活動、社会的処方", value: "mutual_aid" },
+              ]
+            }
+          },
+          { label: "高齢者の孤独・社会的孤立", desc: "独居高齢者、つながりの場、孤独死問題など", value: "isolation",
+            next: {
+              question: "孤独・孤立のどの側面を研究テーマにしますか？",
+              hint: "孤独は主観的、孤立は客観的状態として区別すると論文が精緻になります。",
+              options: [
+                { label: "孤独死の現状と予防的アプローチ", desc: "定義の曖昧さ、見守りネットワーク、地域格差", value: "lonely_death" },
+                { label: "社会的処方（Social Prescribing）の可能性", desc: "イギリスの先行事例、日本への応用、孤立解消", value: "social_prescribing" },
+                { label: "独居高齢者への見守りサービス評価", desc: "ICT活用、訪問型支援、行政・NPO連携", value: "monitoring_service" },
+                { label: "男性高齢者の社会参加促進", desc: "定年後の役割喪失、居場所、就労的活動", value: "male_elderly" },
+              ]
+            }
+          },
+        ]
+      }
+    },
+    {
+      label: "障害者福祉",
+      desc: "身体・知的・精神・発達障害、権利擁護、就労支援など",
+      value: "disability",
+      next: {
+        question: "障害者福祉の中で特に関心があるテーマは？",
+        hint: "障害種別や支援の段階によってアプローチが変わります。",
+        options: [
+          { label: "精神障害・メンタルヘルス支援", desc: "精神科病院の地域移行、ACT、ピアサポート", value: "mental_health",
+            next: {
+              question: "精神障害支援のどの側面を研究しますか？",
+              hint: "「当事者視点」か「制度・政策視点」かで論文の方向が変わります。",
+              options: [
+                { label: "精神科病院からの地域移行支援", desc: "長期入院問題、退院後生活環境相談員、グループホーム", value: "deinstitutionalization" },
+                { label: "ピアサポーター制度の効果と課題", desc: "当事者支援者、役割葛藤、専門性との関係", value: "peer_support" },
+                { label: "ACT（包括型地域生活支援）の実践評価", desc: "多職種チーム、アウトリーチ、重症精神障害者支援", value: "act_evaluation" },
+                { label: "精神障害者の就労継続支援B型の実態", desc: "賃金水準、工賃向上、就労移行との連携", value: "work_support_b" },
+              ]
+            }
+          },
+          { label: "発達障害と学校・社会適応", desc: "ASD・ADHD、早期支援、インクルーシブ教育など", value: "developmental",
+            next: {
+              question: "発達障害支援のどの局面に着目しますか？",
+              hint: "ライフステージ（学齢期・青年期・成人期）を絞ると比較研究しやすくなります。",
+              options: [
+                { label: "学齢期の特別支援教育と合理的配慮", desc: "通級指導、個別指導計画、保護者との協働", value: "special_education" },
+                { label: "青年期の発達障害者の就労移行", desc: "職業訓練、ジョブコーチ、企業の受け入れ態勢", value: "employment_transition" },
+                { label: "成人期の診断と自己理解・アイデンティティ", desc: "遅れた診断、当事者の語り、支援のあり方", value: "adult_diagnosis" },
+                { label: "保護者のストレスと支援ニーズ", desc: "きょうだい児支援、ペアレントプログラム、情報アクセス", value: "parent_support" },
+              ]
+            }
+          },
+          { label: "障害者の権利擁護と意思決定支援", desc: "成年後見制度、自立支援、差別解消法など", value: "rights_advocacy",
+            next: {
+              question: "権利擁護・意思決定支援のどの問題を掘り下げますか？",
+              hint: "制度批判だけでなく、代替案や改善策まで論じると完成度が高まります。",
+              options: [
+                { label: "成年後見制度の現状と課題", desc: "市民後見人、利用促進計画、親族後見の問題", value: "adult_guardianship" },
+                { label: "障害者虐待防止法の実効性", desc: "通報義務、施設内虐待、家族による虐待", value: "abuse_prevention" },
+                { label: "意思決定支援ガイドラインの実践", desc: "サポーテッド・ディシジョン・メイキング、現場への浸透", value: "decision_making" },
+                { label: "障害者差別解消法と合理的配慮の普及", desc: "民間事業者への義務化、事例研究、意識変容", value: "anti_discrimination" },
+              ]
+            }
+          },
+          { label: "重度障害者の地域生活支援", desc: "重度訪問介護、入所施設、グループホームなど", value: "severe_disability",
+            next: {
+              question: "重度障害支援のどのテーマに注目しますか？",
+              hint: "「施設か地域か」という二項対立を超えた視点が現代的です。",
+              options: [
+                { label: "重度訪問介護の充実と課題", desc: "入院時支援、就労時間、制度の狭間", value: "intensive_home_care" },
+                { label: "グループホームにおけるQOL評価", desc: "小規模生活体制、地域交流、プライバシー確保", value: "group_home_qol" },
+                { label: "医療的ケア児・者の地域移行", desc: "訪問看護・介護連携、家族負担、コーディネート機能", value: "medical_care_child" },
+                { label: "重度障害者の地域生活継続支援", desc: "高齢化する家族介護者、親亡き後問題、行政連携", value: "aging_families" },
+              ]
+            }
+          },
+        ]
+      }
+    },
+    {
+      label: "子ども・家族福祉",
+      desc: "児童虐待、ひとり親家庭、ヤングケアラー、子育て支援など",
+      value: "children",
+      next: {
+        question: "子ども・家族福祉のどの問題に関心がありますか？",
+        hint: "現代的課題が多いジャンルです。自分が「なぜ気になるのか」を大切にしてください。",
+        options: [
+          { label: "児童虐待と家族支援", desc: "要保護児童対策、里親、児童相談所の課題など", value: "child_abuse",
+            next: {
+              question: "児童虐待支援のどの視点から研究しますか？",
+              hint: "「保護」と「家族再統合」の両立という視点が今日的な課題です。",
+              options: [
+                { label: "児童相談所の機能強化と課題", desc: "人員不足、介入と支援の二重機能、ワーカーの負担", value: "child_welfare_center" },
+                { label: "里親制度の普及と里親支援", desc: "委託率向上、レスパイト、里子のアイデンティティ", value: "foster_care" },
+                { label: "虐待を受けた子どもへのトラウマインフォームドケア", desc: "TIC、愛着形成、回復支援プログラム", value: "trauma_care" },
+                { label: "ヤングケアラーと虐待の重なり", desc: "家族機能不全、潜在化、学校・支援機関の連携", value: "young_carer_abuse" },
+              ]
+            }
+          },
+          { label: "ヤングケアラー支援", desc: "介護する子ども、学業・社会参加の制約、発見と支援", value: "young_carer",
+            next: {
+              question: "ヤングケアラーのどの側面を掘り下げますか？",
+              hint: "近年急速に注目されているテーマで先行研究が増えています。独自の調査設計が求められます。",
+              options: [
+                { label: "ヤングケアラーの実態把握・早期発見", desc: "学校でのスクリーニング、アセスメントツール、教員の気づき", value: "yc_identification" },
+                { label: "ヤングケアラーへの学校における支援", desc: "スクールソーシャルワーカー、欠席・学力問題、ピアサポート", value: "yc_school" },
+                { label: "ヤングケアラー当事者の経験と語り", desc: "ライフストーリー、肯定的側面、将来への影響", value: "yc_narrative" },
+                { label: "支援制度の整備と政策課題", desc: "自治体ガイドライン、省庁横断的対応、海外比較", value: "yc_policy" },
+              ]
+            }
+          },
+          { label: "貧困と子どもの育ち", desc: "子どもの貧困、学習支援、食育・フードバンクなど", value: "child_poverty",
+            next: {
+              question: "子どもの貧困問題のどの側面に焦点を当てますか？",
+              hint: "「結果の不平等」と「機会の不平等」を意識すると論理が深まります。",
+              options: [
+                { label: "学習支援教室の効果と担い手", desc: "NPO・ボランティア、学習機会の保障、学校連携", value: "learning_support" },
+                { label: "子ども食堂の機能拡張と地域連携", desc: "多様化するニーズ、福祉的機能、持続可能性", value: "kodomo_shokudo" },
+                { label: "ひとり親家庭への経済的支援の課題", desc: "給付の制度設計、就労支援、スティグマ問題", value: "single_parent" },
+                { label: "貧困の世代間連鎖と社会移動", desc: "教育格差、相対的貧困指標、早期介入の効果", value: "poverty_cycle" },
+              ]
+            }
+          },
+          { label: "子育て支援と地域", desc: "地域子育て支援拠点、一時保育、保育の質など", value: "parenting_support",
+            next: {
+              question: "子育て支援のどのテーマを掘り下げますか？",
+              hint: "少子化対策という文脈と、親の権利・ウェルビーイングという文脈の両面から考えられます。",
+              options: [
+                { label: "地域子育て支援拠点の利用者と効果", desc: "孤独な子育ての解消、利用格差、運営の多様性", value: "childcare_center" },
+                { label: "父親の育児参加と支援ニーズ", desc: "育休取得促進、父子手帳、職場文化との関係", value: "father_involvement" },
+                { label: "保育の質と保育士の専門性", desc: "保育士不足、処遇改善、保育の見える化", value: "childcare_quality" },
+                { label: "産後うつ・周産期メンタルヘルス支援", desc: "訪問型支援、産婦健診、多職種連携", value: "postnatal_mental" },
+              ]
+            }
+          },
+        ]
+      }
+    },
+    {
+      label: "地域福祉・コミュニティワーク",
+      desc: "地域共生社会、社会的孤立、住民組織、CSW活動など",
+      value: "community",
+      next: {
+        question: "地域福祉のどの側面に関心がありますか？",
+        hint: "「地域をフィールドにする」研究は質的調査と相性がよいです。",
+        options: [
+          { label: "地域共生社会の実現に向けた取り組み", desc: "重層的支援体制整備事業、包括的相談支援など", value: "inclusive_community",
+            next: {
+              question: "地域共生社会のどの実践を研究テーマにしますか？",
+              hint: "制度と実践の乖離を分析すると、論文に批判的視点が生まれます。",
+              options: [
+                { label: "重層的支援体制整備事業の実施状況", desc: "参入障壁、先行自治体事例、財政課題", value: "multilayer_support" },
+                { label: "コミュニティソーシャルワーカーの実践", desc: "CSWの役割・葛藤、地域アセスメント、アウトリーチ", value: "csw_practice" },
+                { label: "住民参加型の地域福祉計画策定", desc: "ワークショップ手法、形骸化問題、計画の実効性", value: "welfare_planning" },
+                { label: "生活困窮者自立支援と地域連携", desc: "自立相談支援機関、複合的支援、就労準備支援", value: "independence_support" },
+              ]
+            }
+          },
+          { label: "社会的孤立・排除と包摂", desc: "無縁社会、引きこもり、社会的排除など", value: "social_exclusion",
+            next: {
+              question: "社会的孤立・排除のどの問題に焦点を当てますか？",
+              hint: "「排除」は構造的なプロセスとして捉えると分析が深まります。",
+              options: [
+                { label: "引きこもりの長期化と8050問題", desc: "家族介護者への影響、支援機関の連携、当事者会", value: "hikikomori" },
+                { label: "ホームレス状態の人への支援実態", desc: "路上生活、施設、住宅支援、社会復帰の困難", value: "homeless" },
+                { label: "外国人住民の福祉アクセス問題", desc: "言語バリア、制度的排除、多文化ソーシャルワーク", value: "foreign_residents" },
+                { label: "刑事司法と福祉の連携（司法福祉）", desc: "出所者支援、更生保護施設、地域定着支援センター", value: "judicial_welfare" },
+              ]
+            }
+          },
+          { label: "NPO・ボランティアと地域福祉", desc: "市民活動、社会福祉協議会、コミュニティビジネスなど", value: "npo_volunteer",
+            next: {
+              question: "NPO・ボランティアのどのテーマを掘り下げますか？",
+              hint: "実際の団体や活動に関わる場合、フィールドワークが有効です。",
+              options: [
+                { label: "NPO法人の経営課題と持続可能性", desc: "人材確保、財源多様化、行政依存からの脱却", value: "npo_management" },
+                { label: "ボランティアコーディネーションの役割", desc: "マッチング、動機付け、燃え尽き防止", value: "volunteer_coordination" },
+                { label: "社会福祉協議会の機能変容と課題", desc: "行政との関係、地域活動支援、コミュニティワーク", value: "shakyo_reform" },
+                { label: "コミュニティビジネスと福祉の融合", desc: "社会的企業、就労的活動、地域課題解決", value: "community_business" },
+              ]
+            }
+          },
+          { label: "防災・復興と地域福祉", desc: "災害時要支援者、避難支援、コミュニティ再建など", value: "disaster_welfare",
+            next: {
+              question: "防災・復興と福祉のどの側面を研究しますか？",
+              hint: "平常時の福祉活動と連続して捉える視点が重要です。",
+              options: [
+                { label: "要支援者の個別避難計画の実施状況", desc: "名簿活用、地域との連携、自治体間格差", value: "evacuation_plan" },
+                { label: "福祉避難所の機能と課題", desc: "設置基準、専門職確保、一般避難所との連携", value: "welfare_shelter" },
+                { label: "災害後のコミュニティ再建と孤立防止", desc: "仮設住宅での孤立、見守り活動、復興まちづくり", value: "community_rebuilding" },
+                { label: "災害ボランティアセンターの機能評価", desc: "運営主体、コーディネート、被災者ニーズへの対応", value: "disaster_volunteer" },
+              ]
+            }
+          },
+        ]
+      }
+    },
+    {
+      label: "貧困・生活困窮支援",
+      desc: "生活保護、ホームレス支援、フードバンク、生活困窮者支援など",
+      value: "poverty",
+      next: {
+        question: "貧困・生活困窮支援のどのテーマに関心がありますか？",
+        hint: "「誰が、なぜ貧困になるのか」という構造分析が論文の土台になります。",
+        options: [
+          { label: "生活保護制度の現状と課題", desc: "捕捉率、水際作戦、就労支援、改革議論", value: "livelihood_protection",
+            next: {
+              question: "生活保護のどの課題を研究テーマにしますか？",
+              hint: "制度の理念と現実の乖離を実証的に示すと説得力が増します。",
+              options: [
+                { label: "生活保護の捕捉率と申請抑制問題", desc: "扶養照会、スティグマ、申請同行支援", value: "uptake_rate" },
+                { label: "生活保護世帯の子どもへの支援", desc: "学習支援、進学支援員、貧困の連鎖", value: "welfare_children" },
+                { label: "就労支援の効果と限界", desc: "被保護者就労支援員、就労インセンティブ、就労自立給付金", value: "work_welfare" },
+                { label: "外国人の生活保護適用問題", desc: "法的根拠の曖昧さ、支援の実態、政策的課題", value: "foreign_welfare" },
+              ]
+            }
+          },
+          { label: "生活困窮者自立支援制度", desc: "相談支援、居住支援、就労準備支援など", value: "self_support",
+            next: {
+              question: "生活困窮者自立支援制度のどの側面を研究しますか？",
+              hint: "2015年施行の比較的新しい制度で、評価研究の余地が多くあります。",
+              options: [
+                { label: "自立相談支援機関の支援プロセス分析", desc: "アセスメント手法、プラン作成、伴走型支援", value: "support_process" },
+                { label: "居住確保給付金の利用実態と効果", desc: "コロナ禍での急増、再申請問題、住宅支援との連携", value: "housing_benefit" },
+                { label: "子どもの学習・生活支援事業の評価", desc: "アウトリーチ、居場所機能、学習支援効果", value: "learning_welfare" },
+                { label: "制度の谷間問題と複合的支援", desc: "制度縦割り、多機関連携、重層的支援との統合", value: "system_gap" },
+              ]
+            }
+          },
+          { label: "フードバンク・子ども食堂の実態", desc: "食の貧困、フードロス活用、地域ネットワーク", value: "food_welfare",
+            next: {
+              question: "食と貧困支援のどのテーマを掘り下げますか？",
+              hint: "食は生存と社会参加の両面に関わるため、多角的な分析が可能です。",
+              options: [
+                { label: "フードバンクの運営と課題", desc: "食品安全管理、企業連携、利用者アクセス", value: "foodbank" },
+                { label: "子ども食堂の福祉機能拡大", desc: "居場所・学習・見守り機能、多様化するニーズ", value: "kids_cafeteria" },
+                { label: "食の福祉と食育の交差点", desc: "孤食問題、栄養状態の格差、学校給食無償化", value: "food_education" },
+                { label: "フードロス削減と社会福祉の連携", desc: "規格外品活用、SDGs視点、企業・行政・NPO連携", value: "food_loss" },
+              ]
+            }
+          },
+          { label: "ホームレス支援の実態と政策", desc: "路上生活者、中間的就労、住宅支援など", value: "homeless_support",
+            next: {
+              question: "ホームレス支援のどの側面を研究テーマにしますか？",
+              hint: "「見えにくい貧困」（ネットカフェ難民等）への拡張も有効な視点です。",
+              options: [
+                { label: "アウトリーチ支援の効果と方法論", desc: "夜回り活動、同行支援、信頼関係構築", value: "outreach_homeless" },
+                { label: "住居確保と地域定着支援", desc: "シェルター、公営住宅優先入居、定着支援員", value: "housing_support" },
+                { label: "ネットカフェ難民・不安定居住者支援", desc: "若年層の増加、可視化の困難、制度的対応", value: "precarious_housing" },
+                { label: "ホームレス支援NPOの実践モデル", desc: "事例研究、団体比較、政策提言との関係", value: "homeless_npo" },
+              ]
+            }
+          },
+        ]
+      }
+    },
+    {
+      label: "医療・精神・依存症支援",
+      desc: "医療ソーシャルワーク、精神保健、アルコール・薬物依存症など",
+      value: "medical_social",
+      next: {
+        question: "医療・精神・依存症のどの分野に興味がありますか？",
+        hint: "医療と福祉の「連携の難しさ」は共通するテーマです。",
+        options: [
+          { label: "医療ソーシャルワーカーの実践", desc: "退院支援、多職種連携、倫理的問題など", value: "msw",
+            next: {
+              question: "MSWの実践のどの側面を掘り下げますか？",
+              hint: "「医療現場での福祉専門職」という固有のポジションが研究の切り口になります。",
+              options: [
+                { label: "退院支援における患者・家族の意思決定", desc: "ACP、在宅復帰・施設入所の選択、意思確認プロセス", value: "discharge_planning" },
+                { label: "MSWのバーンアウトと職場環境", desc: "医療・福祉間の文化摩擦、ロールコンフリクト、サポート体制", value: "msw_burnout" },
+                { label: "貧困と疾病の悪循環への対応", desc: "経済的問題を抱える患者への介入、医療費問題、連携支援", value: "medical_poverty" },
+                { label: "精神科病院でのソーシャルワーク実践", desc: "地域移行支援、入院長期化防止、家族支援", value: "psw_practice" },
+              ]
+            }
+          },
+          { label: "依存症（アルコール・薬物・ギャンブル）支援", desc: "回復支援、自助グループ、家族支援など", value: "addiction",
+            next: {
+              question: "依存症支援のどのテーマを研究しますか？",
+              hint: "「意志の問題」ではなく「疾病」として捉える現代的枠組みが重要です。",
+              options: [
+                { label: "自助グループ（AA・NA等）の機能と効果", desc: "スピリチュアリティ、匿名性、専門支援との補完関係", value: "self_help_group" },
+                { label: "ギャンブル依存症と家族支援", desc: "共依存、借金問題、支援機関へのアクセス", value: "gambling_addiction" },
+                { label: "薬物依存からの回復と社会復帰", desc: "ダルク、司法福祉、スティグマ軽減", value: "drug_recovery" },
+                { label: "依存症支援における地域連携モデル", desc: "相談窓口の整備、医療・福祉・司法の連携、アウトリーチ", value: "addiction_network" },
+              ]
+            }
+          },
+          { label: "自殺予防と生きることへの支援", desc: "自殺対策基本法、ゲートキーパー、遺族支援など", value: "suicide_prevention",
+            next: {
+              question: "自殺予防・生きる支援のどの側面を研究しますか？",
+              hint: "センシティブなテーマなので、倫理的配慮を論文に明記することが重要です。",
+              options: [
+                { label: "ゲートキーパー研修の効果評価", desc: "早期発見・介入、地域住民への普及、効果測定", value: "gatekeeper" },
+                { label: "自殺未遂者へのケアシステム", desc: "救急病院との連携、退院後支援、再企図防止", value: "attempt_survivors" },
+                { label: "自死遺族への支援と分かち合いの場", desc: "グリーフケア、スティグマ、当事者グループ", value: "bereaved_families" },
+                { label: "高リスク群（若者・中高年男性）への対応", desc: "アウトリーチ、孤立解消、相談窓口の利用促進", value: "high_risk_groups" },
+              ]
+            }
+          },
+          { label: "がん・難病・終末期ケア", desc: "緩和ケア、ACP、在宅ターミナルケアなど", value: "palliative",
+            next: {
+              question: "終末期・難病ケアのどの問題を掘り下げますか？",
+              hint: "「生きること・死ぬこと」への向き合い方が問われるテーマです。",
+              options: [
+                { label: "緩和ケアにおけるソーシャルワーク実践", desc: "全人的苦痛へのアプローチ、心理社会的サポート", value: "palliative_sw" },
+                { label: "アドバンス・ケア・プランニングの普及", desc: "市民への啓発、意思確認プロセス、制度的整備", value: "acp_general" },
+                { label: "在宅ターミナルケアの支援体制", desc: "訪問診療・看護・介護連携、家族ケアラー支援", value: "home_terminal" },
+                { label: "難病患者の地域生活支援", desc: "難病法、相談支援、就労継続、ピアサポート", value: "intractable_disease" },
+              ]
+            }
+          },
+        ]
+      }
+    },
+  ]
+};
+
+// ===== テーマ詳細データ（末端ノード用） =====
+const THEME_DATA = {
+  acp: {
+    main: "認知症高齢者の意思決定支援におけるACPの現状と課題",
+    method: "質的研究（インタビュー・ドキュメント分析）または文献レビュー",
+    keywords: ["アドバンス・ケア・プランニング", "認知症", "意思決定支援", "自律尊重", "地域包括ケア"],
+    question: "「認知症になっても自分らしく生きること」を支えるために、ACP（事前ケア計画）はどのように機能すべきか？",
+    refs: ["ACP普及啓発マニュアル（厚生労働省）", "日本老年医学会ACPガイドライン", "国内外の先行実践事例"],
+    alt: [
+      { title: "グループホームにおけるACP実施状況の実態調査", note: "認知症ケアの現場に焦点" },
+      { title: "ACPを支えるソーシャルワーカーの実践と葛藤", note: "専門職視点" },
+    ]
+  },
+  caregiver_burnout: {
+    main: "認知症家族介護者のバーンアウト予防に向けた支援プログラムの検討",
+    method: "文献レビュー＋介護家族へのアンケート調査",
+    keywords: ["介護負担感", "レスパイトケア", "介護離職", "ケアラー支援", "バーンアウト"],
+    question: "家族介護者が「限界」を迎える前に、どのような支援が有効か？",
+    refs: ["Zarit介護負担尺度", "介護保険制度のレスパイトサービス", "英国ケアラーズアクト"],
+    alt: [
+      { title: "男性介護者の支援ニーズの特殊性", note: "ジェンダー視点" },
+      { title: "介護離職防止策としての地域支援モデルの評価", note: "就労支援との連携" },
+    ]
+  },
+  dementia_cafe: {
+    main: "認知症カフェの効果と地域共生社会における意義に関する研究",
+    method: "参与観察＋インタビュー調査（質的研究）",
+    keywords: ["認知症カフェ", "居場所", "スティグマ軽減", "地域共生", "ピアサポート"],
+    question: "認知症カフェは当事者・家族・地域住民の関係にどのような変化をもたらしているか？",
+    refs: ["認知症施策推進大綱", "英国アルツハイマー協会の先行モデル", "国内認知症カフェ調査報告"],
+    alt: [
+      { title: "認知症カフェの運営主体による機能の違い", note: "NPO・社協・医療機関比較" },
+      { title: "認知症カフェにおけるボランティアの役割と継続意欲", note: "支援者視点" },
+    ]
+  },
+  early_prevention: {
+    main: "地域における認知症予防活動とフレイル対策の連携モデルの検討",
+    method: "事例研究（複数自治体比較）または文献レビュー",
+    keywords: ["フレイル予防", "認知症予防", "通いの場", "地域活動", "介護予防"],
+    question: "認知症予防とフレイル予防を統合した地域活動はどのように機能しているか？",
+    refs: ["介護予防・日常生活支援総合事業", "認知症サポーター養成講座", "国内先進事例"],
+    alt: [
+      { title: "認知症サポーター養成講座の普及と効果評価", note: "市民教育の観点" },
+      { title: "通いの場における社会的交流と認知機能の関係", note: "量的研究の可能性" },
+    ]
+  },
+};
+
+// デフォルトテーマ生成（THEME_DATAに定義がない末端ノード）
+function generateDefaultTheme(trailLabels) {
+  const last = trailLabels[trailLabels.length - 1];
+  return {
+    main: `${last}に関する現状分析と支援課題の研究`,
+    method: "文献レビュー＋インタビュー調査（または質問紙調査）",
+    keywords: [last, "ソーシャルワーク実践", "支援課題", "制度分析", "当事者視点"],
+    question: `${last}において、当事者は何を求めており、現在の支援はどのような課題を抱えているか？`,
+    refs: ["厚生労働省白書・各種報告書", "社会福祉系学術誌（社会福祉学・地域福祉研究等）", "関連法律・制度の資料"],
+    alt: [
+      { title: `${last}における支援者の実践と葛藤`, note: "支援者視点からのアプローチ" },
+      { title: `${last}に関する政策動向と課題`, note: "制度・政策分析" },
+    ]
+  };
+}
+
+// ===== アプリ状態 =====
+let history = [];      // 戻るために保存 {node, label}
+let currentNode = TREE;
+let trailLabels = [];  // 選択パスのラベル配列
+
+// ===== ユーティリティ =====
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== 進捗・パンくず更新 =====
+function updateProgress() {
+  const maxDepth = 4;
+  const pct = Math.min(100, Math.round((trailLabels.length / maxDepth) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function updateTrail() {
+  const el = document.getElementById('trail');
+  el.innerHTML = '';
+  trailLabels.forEach((label, i) => {
+    const div = document.createElement('div');
+    div.className = 'trail-item';
+    div.innerHTML = (i > 0 ? '<span class="arrow">›</span>' : '') + escHtml(label);
+    el.appendChild(div);
+  });
+}
+
+// ===== 質問画面描画 =====
+function renderQuestion(node) {
+  const stepNum = trailLabels.length + 1;
+  let html = `<div class="card">
+    <div class="step-label">STEP ${stepNum}</div>
+    <div class="question-text">${escHtml(node.question)}</div>
+    ${node.hint ? `<div class="hint">💡 ${escHtml(node.hint)}</div>` : ''}
+    <div class="options">`;
+
+  node.options.forEach((opt, i) => {
+    html += `<button class="option-btn" onclick="selectOption(${i})">
+      <div class="opt-title">${escHtml(opt.label)}</div>
+      ${opt.desc ? `<div class="opt-desc">${escHtml(opt.desc)}</div>` : ''}
+    </button>`;
+  });
+
+  html += `</div>
+    <div class="free-input-wrap">
+      <label>▼ 上記に当てはまらない場合は自由に入力</label>
+      <textarea class="free-input" id="freeInput"
+        placeholder="例：外国人高齢者の介護問題、LGBTQ+当事者への支援 など"></textarea>
+      <button class="free-submit" onclick="submitFree()">この内容で進む →</button>
+    </div>
+  </div>`;
+
+  if (trailLabels.length > 0) {
+    html += `<div style="text-align:right;margin-top:4px;">
+      <button class="btn-back" onclick="goBack()">← 前の質問に戻る</button>
+    </div>`;
+  }
+
+  document.getElementById('mainContent').innerHTML = html;
+  updateProgress();
+  updateTrail();
+  document.getElementById('mainContent').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ===== 選択処理 =====
+function selectOption(i) {
+  const opt = currentNode.options[i];
+  history.push({ node: currentNode, label: opt.label });
+  trailLabels.push(opt.label);
+
+  if (opt.next) {
+    currentNode = opt.next;
+    renderQuestion(currentNode);
+  } else {
+    showResult(opt.value, opt.label);
+  }
+}
+
+function submitFree() {
+  const val = document.getElementById('freeInput').value.trim();
+  if (!val) { alert('テーマのヒントを入力してください。'); return; }
+  history.push({ node: currentNode, label: val });
+  trailLabels.push(val);
+  showFreeResult(val);
+}
+
+// ===== 結果表示 =====
+function showResult(valueKey) {
+  const data = THEME_DATA[valueKey] || generateDefaultTheme(trailLabels);
+  renderResult(data);
+}
+
+function showFreeResult(userInput) {
+  const data = {
+    main: `「${userInput}」に関する現状分析と支援実践の研究`,
+    method: "文献レビュー＋フィールド調査（インタビューまたは質問紙）",
+    keywords: [userInput, "ソーシャルワーク", "支援実践", "当事者視点", "社会福祉政策"],
+    question: `「${userInput}」において当事者・支援者が直面している課題は何か？また、その解決に向けてどのような実践・政策が求められるか？`,
+    refs: [
+      `CiNiiで「${userInput}」を検索`,
+      "関連する白書・報告書",
+      "社会福祉系学術誌"
+    ],
+    alt: [
+      { title: `${userInput}に関わる支援者の実践と葛藤`, note: "支援者視点" },
+      { title: `${userInput}に関する政策的課題と改善方向`, note: "政策分析" },
+    ]
+  };
+  renderResult(data);
+}
+
+function renderResult(data) {
+  document.getElementById('progressBar').style.width = '100%';
+  updateTrail();
+
+  const pathStr = trailLabels.join(' → ');
+  const kwList  = data.keywords.map(k => `<li>${escHtml(k)}</li>`).join('');
+  const refList = data.refs.map(r => `<li>${escHtml(r)}</li>`).join('');
+  const altBtns = data.alt.map(a =>
+    `<button class="alt-theme-btn" onclick="copyText(${JSON.stringify(a.title)})">
+      <strong>${escHtml(a.title)}</strong>
+      <span>${escHtml(a.note)}</span>
+    </button>`
+  ).join('');
+
+  const copyTarget =
+    `【選択パス】\n${pathStr}\n\n` +
+    `【推奨テーマ】\n${data.main}\n\n` +
+    `【研究上の問い】\n${data.question}\n\n` +
+    `【研究方法】\n${data.method}\n\n` +
+    `【キーワード】\n${data.keywords.join('、')}\n\n` +
+    `【参考文献・資料】\n${data.refs.join('\n')}`;
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="result-card">
+      <div class="result-title">🎓 推奨する卒論テーマ</div>
+      <div class="result-theme">${escHtml(data.main)}</div>
+      <div class="result-sections">
+        <div class="result-section">
+          <h3>🔍 研究上の問い（リサーチクエスチョン）</h3>
+          <p>${escHtml(data.question)}</p>
+        </div>
+        <div class="result-section">
+          <h3>🛠 研究方法の候補</h3>
+          <p>${escHtml(data.method)}</p>
+        </div>
+        <div class="result-section">
+          <h3>🏷 キーワード</h3>
+          <ul>${kwList}</ul>
+        </div>
+        <div class="result-section">
+          <h3>📚 参考にすべき文献・資料</h3>
+          <ul>${refList}</ul>
+        </div>
+        <div class="result-section">
+          <h3>💡 関連テーマ候補（クリックでコピー）</h3>
+          <div class="alt-themes">${altBtns}</div>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn-copy" onclick="copyText(${JSON.stringify(copyTarget)})">📋 テーマ情報をコピー</button>
+        <button class="btn-back" onclick="goBack()">← 前の質問に戻る</button>
+        <button class="btn-restart" onclick="restart()">🔄 最初からやり直す</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('mainContent').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ===== ナビゲーション =====
+function goBack() {
+  if (history.length === 0) return;
+  const prev = history.pop();
+  trailLabels.pop();
+  currentNode = prev.node;
+  renderQuestion(currentNode);
+}
+
+function restart() {
+  history = [];
+  trailLabels = [];
+  currentNode = TREE;
+  renderQuestion(currentNode);
+}
+
+// ===== コピー機能 =====
+function copyText(text) {
+  const showToast = () => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text, showToast));
+  } else {
+    fallbackCopy(text, showToast);
+  }
+}
+
+function fallbackCopy(text, callback) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  callback();
+}
+
+// ===== 初期化 =====
+renderQuestion(currentNode);
+</script>
+</body>
+</html>
